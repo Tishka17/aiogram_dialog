@@ -474,7 +474,7 @@ class CalendarMonthView(CalendarScopeView):
         prev_year = curr_year - 1
 
         if curr_year not in range(
-                config.min_date.year, config.max_date.year,
+                config.min_date.year, config.max_date.year + 1,
         ):
             return []
 
