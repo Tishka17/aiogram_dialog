@@ -98,7 +98,7 @@ class SwitchPage(BasePager):
     ) -> int:
         if isinstance(self.page, int):
             return self.page
-        if self.page is PageDirection.FIRST:
+        if pages == 0 or self.page is PageDirection.FIRST:
             return 0
 
         last_page = max(0, pages - 1)
