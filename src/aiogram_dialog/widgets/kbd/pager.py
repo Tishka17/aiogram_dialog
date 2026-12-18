@@ -98,10 +98,10 @@ class SwitchPage(BasePager):
     ) -> int:
         if isinstance(self.page, int):
             return self.page
-        if self.page is PageDirection.FIRST:
+        if pages == 0 or self.page is PageDirection.FIRST:
             return 0
 
-        last_page = pages - 1
+        last_page = max(0, pages - 1)
         if self.page is PageDirection.PREV:
             return max(0, current_page - 1)
         elif self.page is PageDirection.NEXT:
@@ -109,7 +109,7 @@ class SwitchPage(BasePager):
         elif self.page is PageDirection.LAST:
             return max(0, last_page)
         else:
-            return min(last_page, current_page)
+            return max(0, min(last_page, current_page))
 
     async def _prepare_data(
         self,
