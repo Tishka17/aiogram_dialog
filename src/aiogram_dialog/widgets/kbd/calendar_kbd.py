@@ -83,6 +83,14 @@ def month_begin(offset: date):
     return offset.replace(day=1)
 
 
+def offset_in_year(offset: date, year: int):
+    try:
+        return offset.replace(year=year)
+    except ValueError:
+        # February 29 in a year which is not a leap year
+        return offset.replace(year=year, day=28)
+
+
 def next_month_begin(offset: date):
     return month_begin(month_begin(offset) + timedelta(days=31))
 
@@ -478,30 +486,22 @@ class CalendarMonthView(CalendarScopeView):
         ):
             return []
 
-        prev_year_data = {
-            "year": prev_year,
-            "date": max(
-                BEARING_DATE.replace(year=prev_year),
-                config.min_date,
-            ),
-            "data": data,
-        }
         curr_year_data = {
             "year": curr_year,
             "date": BEARING_DATE.replace(year=curr_year),
             "data": data,
         }
-        next_year_data = {
-            "year": next_year,
-            "date": min(
-                BEARING_DATE.replace(year=next_year),
-                config.max_date,
-            ),
-            "data": data,
-        }
         if prev_year < config.min_date.year:
             prev_button = empty_button()
         else:
+            prev_year_data = {
+                "year": prev_year,
+                "date": max(
+                    BEARING_DATE.replace(year=prev_year),
+                    config.min_date,
+                ),
+                "data": data,
+            }
             prev_button = InlineKeyboardButton(
                 text=await self.prev_year_text.render_text(
                     prev_year_data, manager,
@@ -517,6 +517,14 @@ class CalendarMonthView(CalendarScopeView):
         if next_year > config.max_date.year:
             next_button = empty_button()
         else:
+            next_year_data = {
+                "year": next_year,
+                "date": min(
+                    BEARING_DATE.replace(year=next_year),
+                    config.max_date,
+                ),
+                "data": data,
+            }
             next_button = InlineKeyboardButton(
                 text=await self.next_year_text.render_text(
                     next_year_data, manager,
@@ -952,28 +960,32 @@ class Calendar(Keyboard):
             self, data: str, manager: DialogManager,
     ) -> None:
         offset = self.get_offset(manager)
-        offset = offset.replace(offset.year - 1)
+        offset = offset_in_year(offset, offset.year - 1)
         self.set_offset(offset, manager)
 
     async def _handle_next_year(
             self, data: str, manager: DialogManager,
     ) -> None:
         offset = self.get_offset(manager)
-        offset = offset.replace(offset.year + 1)
+        offset = offset_in_year(offset, offset.year + 1)
         self.set_offset(offset, manager)
 
     async def _handle_prev_years_page(
             self, data: str, manager: DialogManager,
     ) -> None:
         offset = self.get_offset(manager)
-        offset = offset.replace(offset.year - self.config.years_per_page)
+        offset = offset_in_year(
+            offset, offset.year - self.config.years_per_page,
+        )
         self.set_offset(offset, manager)
 
     async def _handle_next_years_page(
             self, data: str, manager: DialogManager,
     ) -> None:
         offset = self.get_offset(manager)
-        offset = offset.replace(offset.year + self.config.years_per_page)
+        offset = offset_in_year(
+            offset, offset.year + self.config.years_per_page,
+        )
         self.set_offset(offset, manager)
 
     async def _handle_click_month(
