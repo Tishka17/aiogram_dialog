@@ -1,6 +1,12 @@
+from datetime import date
+
 import pytest
 
-from aiogram_dialog.widgets.kbd import Calendar, CalendarScope
+from aiogram_dialog.widgets.kbd import (
+    Calendar,
+    CalendarConfig,
+    CalendarScope,
+)
 
 
 @pytest.mark.asyncio
