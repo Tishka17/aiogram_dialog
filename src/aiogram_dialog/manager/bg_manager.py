@@ -67,7 +67,7 @@ def coalesce_thread_id(
         return None
     if chat.id != event_context.chat.id:
         return None
-    return None
+    return event_context.thread_id
 
 
 class BgManager(BaseDialogManager):
